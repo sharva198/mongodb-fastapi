@@ -219,4 +219,4 @@ def delete_student(student_id: str):
         
     return {
         "message": "student deleted successfully"
-    }
+    } 
