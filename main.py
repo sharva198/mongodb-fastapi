@@ -101,3 +101,53 @@ def get_students():
     return result 
 
 from bson import ObjectId
+
+from fastapi import HTTPException
+
+
+@app.get("/students/{student_id}")
+def get_student(student_id: str):
+    
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid student ID"
+        )
+    student = students_collection.find_one({
+        "_id": ObjectId(student_id)
+    })
+    
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+        
+    return format_student(student)
+
+#UPDATE – Update Complete Student Details (PUT)
+@app.put("/students/{student_id}")
+def update_student(student_id: str, student: Student):
+    
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(
+            status_code=400,
+            detail"Invalid student id"
+        )
+    
+    student_data = student.model_dump()
+    
+    result = students_collection.update_one(
+        {"_id": ObjectId(student_id)},
+        {"$set": student_data}
+    )
+    
+    if result.matches_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+    
+    return {
+        "message": "student details updated successfully"
+    }
