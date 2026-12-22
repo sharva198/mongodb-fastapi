@@ -73,3 +73,29 @@ def format_student(student):
         "email": student["email"],
         "course": student["course"]
     }
+    
+#post method to create/insert a new student
+@app.post("/students")
+def create_student(student: Student):
+
+    student_data = student.model_dump()
+
+    result = students_collection.insert_one(student_data)
+
+    return {
+        "message": "Student created successfully",
+        "student_id": str(result.inserted_id)
+    }
+    
+#READ method fetches all students (get)
+@app.get("/students")
+def get_students():
+
+    students = students_collection.find()
+
+    result = []
+    
+    for student in students:
+        result.append(format_student(student))
+        
+    return result 
