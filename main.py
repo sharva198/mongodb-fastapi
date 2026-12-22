@@ -65,3 +65,11 @@ class StudentUpdate(BaseModel):
     name: str | None = None
     email: str | None = None
     course: str | None = None
+    
+def format_student(student):
+    return{
+        "id": str(student["_id"]),
+        "name": student["name"],
+        "email": student["email"],
+        "course": student["course"]
+    }
