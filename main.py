@@ -151,3 +151,48 @@ def update_student(student_id: str, student: Student):
     return {
         "message": "student details updated successfully"
     }
+    
+#UPDATE Specific Student Details (PATCH)
+# The PATCH method is used when we want to update only specific fields of a student.
+
+@app.patch("/students/{student_id}")
+def patch_student(student_id: str, student: StudentUpdate):
+    
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid student ID"
+        )
+
+    # chk whether student exists
+    existing_student = students_collection.find_one({
+        "_id": ObjectId(student_id)
+    })
+    
+    if existing_student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+#update only provided field
+    if student.name is not None:
+        students_collection.update_one(
+            {"_id:" ObjectId(student_id)},
+            {"$set": {"name": student.name}}
+        )
+    
+    if student.email is not None:
+        students_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"email": student.email}}
+            )
+        
+    if student.course is not None:
+        students_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"course": student.course}}
+        )
+        
+    return {
+        "message": "Student details updated successfully"
+    }
